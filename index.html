@@ -25,12 +25,13 @@
 /* Weather-app inspired bright teal layout */
 :root{color-scheme:light;--bg:#f4f6f7;--panel:#fff;--panel2:#f5f7f8;--line:#d5dce1;--text:#27333d;--muted:#667580;--cyan:#168e98;--blue:#438edb;--green:#288a55;--yellow:#c18a13;--orange:#d66a32;--red:#c94354}
 body{background:#eef2f3;color:var(--text)}
-.wrap{max-width:1100px;margin:0 auto;padding:0 0 30px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 0 30px;display:flex;flex-direction:column}
 .top{margin:0 0 16px;padding:18px 22px;background:#43b3b2;color:#fff;box-shadow:0 3px 10px #203b3b18}
 .logo{background:#fff;color:#259c9c;box-shadow:none;border-radius:12px}
 .eyebrow{color:#e6ffff}.brand h1{color:#fff}
 .pill{background:#ffffff26;border-color:#ffffff55;color:#fff}.dot{background:#baf5c9}
-.panel{border:0;border-radius:0;background:transparent;box-shadow:none;padding:0 16px}
+.panel{border:0;border-radius:0;background:transparent;box-shadow:none;padding:0 16px;display:flex;flex-direction:column}
+.top{order:0}.panel>.locline{order:0}.panel>#hourlyWrap{order:1}.panel>.toolbar{order:2}.panel>#topStatus{order:3}.panel>.metrics{order:4}.panel>.alerts{order:5}.panel>.status{order:6}.panel>.foot{order:7}
 .toolbar{background:#fff;padding:12px;border:1px solid #dce3e6;border-radius:13px;margin-bottom:10px}
 .search input{background:#f8fafb}
 button.primary{background:#43aaa9}
@@ -63,6 +64,9 @@ canvas{height:390px}
 @media(max-width:600px){.selectedreadout{grid-template-columns:repeat(2,minmax(0,1fr))}.charthead{padding:4px 12px 8px}.charthead small{font-size:10px}.toolbar{gap:7px}.search{min-width:0}.toolbar .primary{padding:9px 11px}}
 
 @media(max-width:760px){.top{padding:14px 16px}.wrap{padding-bottom:20px}.panel{padding:0 9px}.metrics{grid-template-columns:repeat(2,1fr)}canvas{height:370px}.toolbar{padding:9px}}
+/* Mobile chart enlargement: graph uses about 80% of the phone screen height; pressure-axis labels are larger. */
+@media(max-width:760px){canvas{height:80vh;min-height:560px}.axislabels{width:64px}.charthead strong{font-size:16px}}
+@media(max-width:420px){canvas{height:80svh;min-height:540px}}
 </style>
 </head>
 <body>
@@ -145,16 +149,16 @@ function calc(){
 }
 function getPointWidth(){
  const box=$("hourlyScroll");
- const available=Math.max(1,box.clientWidth-48-14);
+ const available=Math.max(1,box.clientWidth-64-14);
  return Math.max(10,available/24);
 }
 function getLeadPadding(){
  const box=$("hourlyScroll");
- return Math.max(0,box.clientWidth/2-48);
+ return Math.max(0,box.clientWidth/2-64-6*getPointWidth());
 }
 function draw(canvas,items){
  const dpr=window.devicePixelRatio||1,viewport=canvas.parentElement;
- const viewW=Math.max(300,viewport.clientWidth),left=48,right=Math.max(14,viewport.clientWidth/2),top=124,bottom=42;
+ const viewW=Math.max(300,viewport.clientWidth),left=64,right=Math.max(14,viewport.clientWidth/2),top=124,bottom=42;
  const pointWidth=getPointWidth();
  const lead=getLeadPadding();
  const w=Math.max(viewW,lead+left+(items.length-1)*pointWidth+right);
@@ -269,14 +273,14 @@ function draw(canvas,items){
  // Pressure grid (step size adapts to the visible pressure range).
  for(let v=min;v<=max+step*0.01;v+=step){const yy=y(v);c.strokeStyle="#cfd8df";c.lineWidth=1;c.beginPath();c.moveTo(left,yy);c.lineTo(w-right,yy);c.stroke()}
  // Fixed pressure scale: draw labels on a separate overlay so they stay visible while the chart scrolls horizontally.
- const axis=$("axisLabels"),aw=48;
+ const axis=$("axisLabels"),aw=64;
  axis.style.width=aw+"px";axis.style.height=h+"px";
  axis.width=Math.round(aw*dpr);axis.height=Math.round(h*dpr);
  const ac=axis.getContext("2d");ac.setTransform(dpr,0,0,dpr,0,0);
  ac.clearRect(0,0,aw,h);ac.fillStyle="#fff";ac.fillRect(0,0,aw,h);
- ac.fillStyle="#47718f";ac.textAlign="right";ac.textBaseline="middle";ac.font="12px system-ui";
+ ac.fillStyle="#47718f";ac.textAlign="right";ac.textBaseline="middle";ac.font="15px system-ui";
  for(let v=min;v<=max+step*0.01;v+=step){const yy=y(v);ac.fillText(v.toFixed(0),aw-7,yy)}
- ac.textAlign="left";ac.textBaseline="bottom";ac.font="10px system-ui";ac.fillText("hPa",5,top-3);
+ ac.textAlign="left";ac.textBaseline="bottom";ac.font="12px system-ui";ac.fillText("hPa",5,top-3);
  // Pressure curve
  c.beginPath();items.forEach((it,i)=>{const xx=x(i),yy=y(it.p);if(i===0)c.moveTo(xx,yy);else c.lineTo(xx,yy)});
  c.strokeStyle="#438edb";c.lineWidth=3;c.lineJoin="round";c.lineCap="round";c.stroke();
@@ -315,8 +319,10 @@ function render(){
  $("nowhint").textContent=`直近6時間の低下 ${fmt(cur.drop)} hPa`;
  $("locname").textContent=state.name;$("coords").textContent=`緯度 ${state.lat.toFixed(3)} / 経度 ${state.lon.toFixed(3)} · ${"7日間表示"}`;
  $("updated").textContent=`更新：${new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})}`;
- state.viewRows=forecast.slice(0,169);
- $("chartPeriod").textContent="現在から7日間";
+ const historyStart=Math.max(0,nowIndex-6);
+ state.viewRows=rows.slice(historyStart,Math.min(rows.length,nowIndex+169));
+ state.selectedIndex=nowIndex-historyStart;
+ $("chartPeriod").textContent="過去6時間＋今後7日間";
  $("scrollInstruction").textContent="左右にスライド／グラフをタップして詳細を表示";
  state.selectedIndex=Math.min(state.selectedIndex,state.viewRows.length-1);
  if(state.selectedIndex<0)state.selectedIndex=0;
@@ -326,7 +332,7 @@ function render(){
  updateCenterReadout();updateSelectedReadout();
  const candidates=future.filter((r,i)=>i>=6&&r.level>=1).sort((a,b)=>b.drop-a.drop).slice(0,5);
  $("alertlist").innerHTML=candidates.length?candidates.map(r=>`<div class="alertitem"><span>${dateLabel(r.time)}</span><span><b>${fmt(r.drop)} hPa低下</b> <i class="level ${["normal","mild","caution","danger"][r.level]}">${labels[r.level]}</i></span></div>`).join(""):'<div class="sub">大きな気圧低下の予報はありません。</div>';
- const okText=`取得成功：現在から7日間の気圧・天気・気温予報を表示中。`;
+ const okText=`取得成功：過去6時間＋今後7日間の気圧・天気・気温を表示中。`;
  $("status").textContent=okText;$("topStatus").textContent=okText;$("topStatus").style.color="var(--green)";
 }
 async function load(){
@@ -360,7 +366,7 @@ $("refresh").addEventListener("click",load);$("find").addEventListener("click",s
 function updateCenterReadout(){
  if(!state.data||!state.viewRows.length)return;
  const box=$("hourlyScroll"),contentX=box.scrollLeft+box.clientWidth/2;
- const index=Math.max(0,Math.min(state.viewRows.length-1,Math.round((contentX-48-getLeadPadding())/getPointWidth())));
+ const index=Math.max(0,Math.min(state.viewRows.length-1,Math.round((contentX-64-getLeadPadding())/getPointWidth())));
  const point=state.viewRows[index];if(!point)return;
  $("centerTime").textContent=dateLabel(point.time)+" の予報";
  $("centerPressure").innerHTML=`${fmt(point.p)} <span class="unit">hPa</span>`;
@@ -376,7 +382,7 @@ function updateSelectedReadout(){
 function selectChartPoint(event){
  if(!state.viewRows.length)return;
  const rect=$("hourlyChart").getBoundingClientRect(),x=event.clientX-rect.left+$("hourlyScroll").scrollLeft;
- const index=Math.max(0,Math.min(state.viewRows.length-1,Math.round((x-48-getLeadPadding())/getPointWidth())));
+ const index=Math.max(0,Math.min(state.viewRows.length-1,Math.round((x-64-getLeadPadding())/getPointWidth())));
  state.selectedIndex=index;draw($("hourlyChart"),state.viewRows);updateSelectedReadout();
 }
 $("hourlyChart").addEventListener("click",selectChartPoint);
