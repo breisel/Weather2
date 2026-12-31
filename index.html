@@ -72,10 +72,6 @@ canvas{height:390px}
     <div class="topright"><span class="pill"><i class="dot"></i>Open-Meteo 接続</span><span class="pill">7日先までの時間別予報</span></div>
   </header>
   <main class="panel" id="app">
-    <div class="toolbar">
-      <div class="search"><input id="place" value="東京" aria-label="地域名" placeholder="地域名を入力（例：東京）"><button id="find">検索</button></div>
-      <button class="primary" id="refresh">↻ 更新</button>
-    </div>
     <div class="locline"><div><div class="location" id="locname">東京</div><div class="sub" id="coords">位置情報を確認しています…</div></div><div class="sub" id="updated">更新待ち</div></div>
 <div id="hourlyWrap" class="chartbox">
       <div class="charthead">
@@ -91,6 +87,10 @@ canvas{height:390px}
       </div>
       <div class="chartviewport"><div class="chartscroll" id="hourlyScroll"><canvas id="hourlyChart"></canvas></div><canvas id="axisLabels" class="axislabels" aria-hidden="true"></canvas><div class="centerline" aria-hidden="true"></div></div>
       <div class="scrollhint"><span id="scrollInstruction">グラフをタップすると、その時刻の詳細を表示</span><b>1時間ごとの予報</b></div>
+    </div>
+    <div class="toolbar">
+      <div class="search"><input id="place" value="東京" aria-label="地域名" placeholder="地域名を入力（例：東京）"><button id="find">検索</button></div>
+      <button class="primary" id="refresh">↻ 更新</button>
     </div>
     <div id="topStatus" style="margin:0 0 9px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--muted);font-size:11px" aria-live="polite">気象データに接続しています…</div>
     <section class="metrics">
@@ -148,11 +148,16 @@ function getPointWidth(){
  const available=Math.max(1,box.clientWidth-48-14);
  return Math.max(10,available/24);
 }
+function getLeadPadding(){
+ const box=$("hourlyScroll");
+ return Math.max(0,box.clientWidth/2-48);
+}
 function draw(canvas,items){
  const dpr=window.devicePixelRatio||1,viewport=canvas.parentElement;
- const viewW=Math.max(300,viewport.clientWidth),left=48,right=14,top=124,bottom=42;
+ const viewW=Math.max(300,viewport.clientWidth),left=48,right=Math.max(14,viewport.clientWidth/2),top=124,bottom=42;
  const pointWidth=getPointWidth();
- const w=Math.max(viewW,(items.length-1)*pointWidth+left+right);
+ const lead=getLeadPadding();
+ const w=Math.max(viewW,lead+left+(items.length-1)*pointWidth+right);
  const h=canvas.clientHeight||360;
  canvas.style.width=w+"px";canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
  const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);
@@ -172,7 +177,7 @@ function draw(canvas,items){
  const min=Math.floor(rawMin/step)*step;
  const max=Math.ceil(rawMax/step)*step;
  const y=v=>top+(max-v)/(max-min||1)*ch;
- const x=i=>left+i*pointWidth;
+ const x=i=>left+lead+i*pointWidth;
  {
    // 6時間ごとの区間を、ローカル時刻の00/06/12/18時に合わせて区切る。
    // 判定は区間の始点と6時間後の気圧差（例：12時→18時）で行う。
@@ -196,7 +201,7 @@ function draw(canvas,items){
    if(firstDate.getTime()!==boundary.getTime()){
      const endIndex=Math.min(items.length-1,6);
      const segmentLevel=endIndex>=6?level(Math.max(0,items[0].p-items[endIndex].p)):null;
-     const visibleStart=left,visibleEnd=Math.min(w-right,x(endIndex)+pointWidth/2);
+     const visibleStart=Math.max(left,x(0)-pointWidth/2),visibleEnd=Math.min(w-right,x(endIndex)+pointWidth/2);
      c.fillStyle=segmentLevel==null?"#f6f8f9":fills[segmentLevel];
      c.fillRect(visibleStart,top,Math.max(0,visibleEnd-visibleStart),ch);
      if(segmentLevel!=null&&segmentLevel>0){
@@ -355,7 +360,7 @@ $("refresh").addEventListener("click",load);$("find").addEventListener("click",s
 function updateCenterReadout(){
  if(!state.data||!state.viewRows.length)return;
  const box=$("hourlyScroll"),contentX=box.scrollLeft+box.clientWidth/2;
- const index=Math.max(0,Math.min(state.viewRows.length-1,Math.round((contentX-48)/getPointWidth())));
+ const index=Math.max(0,Math.min(state.viewRows.length-1,Math.round((contentX-48-getLeadPadding())/getPointWidth())));
  const point=state.viewRows[index];if(!point)return;
  $("centerTime").textContent=dateLabel(point.time)+" の予報";
  $("centerPressure").innerHTML=`${fmt(point.p)} <span class="unit">hPa</span>`;
@@ -371,7 +376,7 @@ function updateSelectedReadout(){
 function selectChartPoint(event){
  if(!state.viewRows.length)return;
  const rect=$("hourlyChart").getBoundingClientRect(),x=event.clientX-rect.left+$("hourlyScroll").scrollLeft;
- const index=Math.max(0,Math.min(state.viewRows.length-1,Math.round((x-48)/getPointWidth())));
+ const index=Math.max(0,Math.min(state.viewRows.length-1,Math.round((x-48-getLeadPadding())/getPointWidth())));
  state.selectedIndex=index;draw($("hourlyChart"),state.viewRows);updateSelectedReadout();
 }
 $("hourlyChart").addEventListener("click",selectChartPoint);
