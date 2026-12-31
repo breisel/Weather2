@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f3f6fb">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="気圧予報">
 <title>気圧予報モニター</title>
 <style>
 :root{color-scheme:light;--bg:#f2f5fa;--panel:#ffffff;--panel2:#f7f9fc;--line:#d5deea;--text:#1c2939;--muted:#5c6b7e;--cyan:#1769aa;--blue:#2563eb;--green:#16865c;--yellow:#b77900;--orange:#d65b00;--red:#c51f43}
@@ -12,7 +15,7 @@
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 30px #243b5b12}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.search{display:flex;gap:8px;flex:1;min-width:220px}.search input{width:100%;background:#fff;border:1px solid #cbd6e4;color:var(--text);border-radius:11px;padding:11px 13px;font:inherit;outline:none}.search input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #1769aa18}button{border:1px solid #cbd6e4;background:#f4f7fb;color:#26364a;padding:10px 14px;border-radius:11px;font:inherit;font-weight:650;cursor:pointer;transition:.15s}button:hover{filter:brightness(.97);transform:translateY(-1px)}button.primary{background:linear-gradient(135deg,#237c91,#435cb4);color:white;border:0}button:disabled{opacity:.5;cursor:wait;transform:none}
 .locline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 17px;flex-wrap:wrap}.location{font-size:21px;font-weight:750}.sub{color:var(--muted);font-size:12px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.metric{background:#f7f9fc;border:1px solid var(--line);border-radius:15px;padding:15px;min-height:112px}.metric .label{font-size:12px;color:var(--muted)}.metric .value{font-size:clamp(23px,3vw,31px);font-weight:800;letter-spacing:-.04em;margin:5px 0 0}.metric .hint{font-size:11px;color:var(--muted);margin-top:3px}.unit{font-size:13px;color:var(--muted);font-weight:500}
 .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 12px}.seg{display:flex;background:#edf2f8;border:1px solid var(--line);padding:4px;border-radius:12px;gap:3px}.seg button{border:0;background:transparent;padding:8px 13px;color:var(--muted);font-size:13px}.seg button.active{background:#245d91;color:white;box-shadow:0 2px 6px #1c293922}.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{width:9px;height:9px;border-radius:3px;display:inline-block}
-.chartbox{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 10px 9px;overflow:hidden}.charthead{display:flex;justify-content:space-between;align-items:center;padding:3px 8px 8px;gap:12px;flex-wrap:wrap}.charthead strong{font-size:14px}.charthead small{color:var(--muted)}.chartviewport{position:relative;width:100%}.axislabels{position:absolute;z-index:2;left:0;top:0;width:48px;height:390px;pointer-events:none;background:#fff}.centerline{position:absolute;z-index:3;left:50%;top:0;bottom:0;border-left:2px solid #d14d5a;pointer-events:none}.centerreadout{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 12px 10px;padding:10px 13px;border:1px solid #b8dfe0;border-radius:10px;background:#effafa}.centerreadout .caption{font-size:11px;color:#58727a}.centerreadout .reading{font-size:22px;font-weight:800;color:#247f83}.centerreadout .when{font-size:12px;color:#48616a}.chartscroll{width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#8296ae #e8edf4;-webkit-overflow-scrolling:touch}.chartscroll::-webkit-scrollbar{height:10px}.chartscroll::-webkit-scrollbar-track{background:#e8edf4;border-radius:99px}.chartscroll::-webkit-scrollbar-thumb{background:#8296ae;border-radius:99px}canvas{display:block;height:300px}
+.chartbox{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 10px 9px;overflow:hidden}.charthead{display:flex;justify-content:space-between;align-items:center;padding:3px 8px 8px;gap:12px;flex-wrap:wrap}.charthead strong{font-size:14px}.charthead small{color:var(--muted)}.chartviewport{position:relative;width:100%}.axislabels{position:absolute;z-index:2;left:0;top:0;width:48px;height:390px;pointer-events:none;background:#fff}.centerline{position:absolute;z-index:3;left:50%;top:0;bottom:0;border-left:2px solid #d14d5a;pointer-events:none}.centerreadout{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 12px 10px;padding:10px 13px;border:1px solid #b8dfe0;border-radius:10px;background:#effafa}.centerreadout .caption{font-size:11px;color:#58727a}.centerreadout .reading{font-size:22px;font-weight:800;color:#247f83}.centerreadout .when{font-size:12px;color:#48616a}.chartscroll{width:100%;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#8296ae #e8edf4;-webkit-overflow-scrolling:touch}.chartscroll::-webkit-scrollbar{height:10px}.chartscroll::-webkit-scrollbar-track{background:#e8edf4;border-radius:99px}.chartscroll::-webkit-scrollbar-thumb{background:#8296ae;border-radius:99px}canvas{display:block;height:300px}
 .scrollhint{display:flex;justify-content:space-between;gap:8px;padding:6px 8px 0;color:var(--muted);font-size:10px}.scrollhint b{color:var(--cyan);font-weight:700}
 .alerts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.alertbox{border:1px solid var(--line);border-radius:14px;background:#f7f9fc;padding:14px}.alertbox h3{font-size:13px;margin:0 0 9px}.alertitem{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #e1e7ef;font-size:12px}.alertitem:first-of-type{border-top:0}.level{font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}.normal{background:#d8f2e5;color:#08633f}.mild{background:#fff0bf;color:#805400}.caution{background:#ffe0c2;color:#963d00}.danger{background:#ffd9e1;color:#a30e32}
 .foot{margin-top:17px;color:var(--muted);font-size:11px;line-height:1.7}.status{font-size:12px;color:var(--muted);min-height:19px}.error{color:#b51235}.loading{opacity:.6;pointer-events:none}
@@ -56,7 +59,7 @@ canvas{height:390px}
 .normal{background:#e2f2e5;color:#216c3e}.mild{background:#fff1c9;color:#805b00}.caution{background:#ffe5d5;color:#9b4c1b}.danger{background:#fbdde1;color:#a52d3e}
 .foot{padding:0 4px}
 /* Graph-first layout and interaction */
-.toolbar{margin-bottom:8px;padding:8px 10px}.locline{margin:7px 0 9px;padding:9px 13px}.chartbox{margin:0 0 12px}.charthead{align-items:center}.viewtoggle{display:flex;gap:5px}.viewtoggle button{padding:6px 12px;font-size:12px}.viewtoggle button.active{background:#238f91;color:#fff;border-color:#238f91}.thresholds{display:flex;gap:9px;flex-wrap:wrap;padding:0 13px 8px;font-size:11px;color:#61727b}.thresholds span{white-space:nowrap}.thresholds b{font-weight:800}.selectedreadout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 12px 10px}.selectedcell{background:#f4f8f8;border:1px solid #e0e9e9;border-radius:9px;padding:7px 9px;min-width:0}.selectedcell small{display:block;color:#71818a;font-size:10px}.selectedcell strong{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chartbox canvas{touch-action:pan-x}.belowgraph{margin-top:12px}.status{margin:8px 4px}
+.toolbar{margin-bottom:8px;padding:8px 10px}.locline{margin:7px 0 9px;padding:9px 13px}.chartbox{margin:0 0 12px}.charthead{align-items:center}.viewtoggle{display:flex;gap:5px}.viewtoggle button{padding:6px 12px;font-size:12px}.viewtoggle button.active{background:#238f91;color:#fff;border-color:#238f91}.thresholds{display:flex;gap:9px;flex-wrap:wrap;padding:0 13px 8px;font-size:11px;color:#61727b}.thresholds span{white-space:nowrap}.thresholds b{font-weight:800}.selectedreadout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 12px 10px}.selectedcell{background:#f4f8f8;border:1px solid #e0e9e9;border-radius:9px;padding:7px 9px;min-width:0}.selectedcell small{display:block;color:#71818a;font-size:10px}.selectedcell strong{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chartbox canvas{touch-action:auto;pointer-events:auto}.belowgraph{margin-top:12px}.status{margin:8px 4px}
 @media(max-width:600px){.selectedreadout{grid-template-columns:repeat(2,minmax(0,1fr))}.charthead{padding:4px 12px 8px}.charthead small{font-size:10px}.toolbar{gap:7px}.search{min-width:0}.toolbar .primary{padding:9px 11px}}
 
 @media(max-width:760px){.top{padding:14px 16px}.wrap{padding-bottom:20px}.panel{padding:0 9px}.metrics{grid-template-columns:repeat(2,1fr)}canvas{height:370px}.toolbar{padding:9px}}
@@ -74,11 +77,9 @@ canvas{height:390px}
       <button class="primary" id="refresh">↻ 更新</button>
     </div>
     <div class="locline"><div><div class="location" id="locname">東京</div><div class="sub" id="coords">位置情報を確認しています…</div></div><div class="sub" id="updated">更新待ち</div></div>
-    <div id="topStatus" style="margin:0 0 9px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--muted);font-size:11px" aria-live="polite">気象データに接続しています…</div>
-    <div id="hourlyWrap" class="chartbox">
+<div id="hourlyWrap" class="chartbox">
       <div class="charthead">
-        <div><strong>気圧の変化予報</strong><small id="chartPeriod">現在から24時間</small></div>
-        <div class="viewtoggle" role="group" aria-label="表示期間"><button id="view24" class="active" type="button">24時間</button><button id="view7d" type="button">7日間</button></div>
+        <div><strong>気圧の変化予報</strong><small id="chartPeriod">現在から7日間</small></div>
       </div>
       <div class="thresholds"><span>6時間の低下量：</span><span><b style="color:#288a55">通常</b> 1未満</span><span><b style="color:#c18a13">やや注意</b> 1〜2</span><span><b style="color:#d66a32">注意</b> 2〜3</span><span><b style="color:#c94354">警戒</b> 3以上 hPa</span></div>
       <div class="centerreadout"><div><div class="caption">グラフ中央の時刻</div><div class="when" id="centerTime">読み込み中</div></div><div class="reading" id="centerPressure">--- <span class="unit">hPa</span></div></div>
@@ -91,6 +92,7 @@ canvas{height:390px}
       <div class="chartviewport"><div class="chartscroll" id="hourlyScroll"><canvas id="hourlyChart"></canvas></div><canvas id="axisLabels" class="axislabels" aria-hidden="true"></canvas><div class="centerline" aria-hidden="true"></div></div>
       <div class="scrollhint"><span id="scrollInstruction">グラフをタップすると、その時刻の詳細を表示</span><b>1時間ごとの予報</b></div>
     </div>
+    <div id="topStatus" style="margin:0 0 9px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--muted);font-size:11px" aria-live="polite">気象データに接続しています…</div>
     <section class="metrics">
       <div class="metric"><div class="label">現在の気圧</div><div class="value" id="current">--- <span class="unit">hPa</span></div><div class="hint" id="currenttime">取得中</div></div>
       <div class="metric"><div class="label">7日間の最大低下</div><div class="value" id="drop">--- <span class="unit">hPa</span></div><div class="hint">6時間あたり</div></div>
@@ -113,7 +115,7 @@ canvas{height:390px}
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const state={lat:35.6762,lon:139.6503,name:"東京",data:null,view:"24h",selectedIndex:0,viewRows:[]};
+const state={lat:35.6762,lon:139.6503,name:"東京",data:null,view:"7d",selectedIndex:0,viewRows:[]};
 const TOKYO={lat:35.6762,lon:139.6503,name:"東京"};
 const colors={0:"#53c99a",1:"#f4c75e",2:"#ff9b5e",3:"#ff657d"};
 const labels=["通常","やや注意","注意","警戒"];
@@ -144,7 +146,7 @@ function calc(){
 function getPointWidth(){
  const box=$("hourlyScroll");
  const available=Math.max(1,box.clientWidth-48-14);
- return state.view==="24h"?available/24:Math.max(8,available/24);
+ return Math.max(10,available/24);
 }
 function draw(canvas,items){
  const dpr=window.devicePixelRatio||1,viewport=canvas.parentElement;
@@ -203,7 +205,6 @@ function draw(canvas,items){
        for(let k=-ch;k<visibleEnd-visibleStart+ch;k+=16){c.beginPath();c.moveTo(visibleStart+k,top+ch);c.lineTo(visibleStart+k+ch,top);c.stroke()}
        c.restore();
      }
-     if(segmentLevel===3){c.save();c.font='23px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';c.textAlign="center";c.textBaseline="middle";c.fillText("🐈‍⬛⚠️",(visibleStart+visibleEnd)/2,top-16);c.restore()}
    }
    for(let t=boundary.getTime()+6*hourMs;t<=lastDate.getTime();t+=6*hourMs){
      const d=new Date(t);
@@ -230,15 +231,6 @@ function draw(canvas,items){
      // 区間の開始位置に6時間ごとの縦線を表示。
      c.save();c.strokeStyle="#8299a5";c.lineWidth=1.4;c.setLineDash([4,3]);
      c.beginPath();c.moveTo(visibleStart,top);c.lineTo(visibleStart,h-bottom);c.stroke();c.restore();
-     // 警戒区間にはグラフ上部に猫＋警告アイコンを表示。
-     if(segmentLevel===3){
-       const mid=(visibleStart+visibleEnd)/2;
-       c.save();
-       c.font='23px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
-       c.textAlign="center";c.textBaseline="middle";
-       c.fillText("🐈‍⬛⚠️",mid,top-16);
-       c.restore();
-     }
    }
    // 日付・6時間単位の時刻・天気・気温を表示するタイムライン。
    c.fillStyle="#eaf3f4";c.fillRect(0,0,w,top-5);
@@ -316,12 +308,11 @@ function render(){
  $("minmax").textContent=`最低 ${fmt(min)} / 最高 ${fmt(max)} hPa`;
  const lv=cur.level;$("nowlevel").innerHTML=`<span class="level ${["normal","mild","caution","danger"][lv]}">${labels[lv]}</span>`;
  $("nowhint").textContent=`直近6時間の低下 ${fmt(cur.drop)} hPa`;
- $("locname").textContent=state.name;$("coords").textContent=`緯度 ${state.lat.toFixed(3)} / 経度 ${state.lon.toFixed(3)} · ${state.view==="24h"?"24時間表示":"7日間表示"}`;
+ $("locname").textContent=state.name;$("coords").textContent=`緯度 ${state.lat.toFixed(3)} / 経度 ${state.lon.toFixed(3)} · ${"7日間表示"}`;
  $("updated").textContent=`更新：${new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})}`;
- state.viewRows=state.view==="24h"?forecast.slice(0,25):forecast.slice(0,169);
- $("chartPeriod").textContent=state.view==="24h"?"現在から24時間":"現在から7日間";
- $("view24").classList.toggle("active",state.view==="24h");$("view7d").classList.toggle("active",state.view==="7d");
- $("scrollInstruction").textContent=state.view==="24h"?"グラフをタップすると時刻ごとの詳細を表示":"左右にスクロール／グラフをタップして詳細を表示";
+ state.viewRows=forecast.slice(0,169);
+ $("chartPeriod").textContent="現在から7日間";
+ $("scrollInstruction").textContent="左右にスライド／グラフをタップして詳細を表示";
  state.selectedIndex=Math.min(state.selectedIndex,state.viewRows.length-1);
  if(state.selectedIndex<0)state.selectedIndex=0;
  draw($("hourlyChart"),state.viewRows);
@@ -385,8 +376,6 @@ function selectChartPoint(event){
 }
 $("hourlyChart").addEventListener("click",selectChartPoint);
 $("hourlyScroll").addEventListener("scroll",updateCenterReadout,{passive:true});
-$("view24").addEventListener("click",()=>{state.view="24h";state.selectedIndex=0;if(state.data)render()});
-$("view7d").addEventListener("click",()=>{state.view="7d";state.selectedIndex=0;if(state.data)render()});
 let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.data)render()},120)});
 function useTokyoFallback(message){state.lat=TOKYO.lat;state.lon=TOKYO.lon;state.name=TOKYO.name;$("place").value="東京";$("coords").textContent=message||"位置情報を利用できないため東京を表示";load()}
 function startWithLocation(){
