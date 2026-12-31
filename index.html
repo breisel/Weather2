@@ -64,6 +64,18 @@ canvas{height:390px}
 @media(max-width:600px){.selectedreadout{grid-template-columns:repeat(2,minmax(0,1fr))}.charthead{padding:4px 12px 8px}.charthead small{font-size:10px}.toolbar{gap:7px}.search{min-width:0}.toolbar .primary{padding:9px 11px}}
 
 @media(max-width:760px){.top{padding:14px 16px}.wrap{padding-bottom:20px}.panel{padding:0 9px}.metrics{grid-template-columns:repeat(2,1fr)}canvas{height:370px}.toolbar{padding:9px}}
+/* Current location is the clear anchor directly above the graph */
+#currentLocationPanel{display:flex!important;align-items:center;justify-content:space-between;gap:12px;background:#e7f7f6;border:2px solid #39aaa7;border-radius:15px;padding:13px 16px;margin:0 0 10px;box-shadow:0 3px 10px #247f8318}
+.locationinfo{min-width:0}.locationlabel{font-size:11px;font-weight:800;letter-spacing:.08em;color:#167f83;margin-bottom:2px}
+#locname{font-size:clamp(22px,5vw,29px);line-height:1.25;font-weight:850;color:#174f59;overflow-wrap:anywhere}
+#coords{font-size:11px;color:#54727a;margin-top:4px}
+.locationactions{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0}
+#updated{font-size:10px;color:#557078}
+.locationrefresh{background:#168e98!important;color:#fff!important;border:0!important;border-radius:11px;padding:11px 13px;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 3px 8px #168e9830}
+.locationrefresh:disabled{opacity:.55}
+#hourlyWrap{margin-top:0!important}
+@media(max-width:480px){#currentLocationPanel{padding:11px 12px;gap:8px}.locationrefresh{font-size:12px;padding:10px 9px}.locationactions{gap:5px}#coords{max-width:55vw}}
+
 /* Mobile chart enlargement: graph uses about 80% of the phone screen height; pressure-axis labels are larger. */
 @media(max-width:760px){canvas{height:80vh;min-height:560px}.axislabels{width:64px}.charthead strong{font-size:16px}}
 @media(max-width:420px){canvas{height:80svh;min-height:540px}}
@@ -76,7 +88,10 @@ canvas{height:390px}
     <div class="topright"><span class="pill"><i class="dot"></i>Open-Meteo 接続</span><span class="pill">7日先までの時間別予報</span></div>
   </header>
   <main class="panel" id="app">
-    <div class="locline"><div><div class="location" id="locname">東京</div><div class="sub" id="coords">位置情報を確認しています…</div></div><div class="sub" id="updated">更新待ち</div></div>
+    <div class="locline" id="currentLocationPanel">
+      <div class="locationinfo"><div class="locationlabel">現在地</div><div class="location" id="locname">東京</div><div class="sub" id="coords">位置情報を確認しています…</div></div>
+      <div class="locationactions"><div class="sub" id="updated">更新待ち</div><button type="button" class="locationrefresh" id="refreshLocation">◎ 現在地を更新</button></div>
+    </div>
 <div id="hourlyWrap" class="chartbox">
       <div class="charthead">
         <div><strong>気圧の変化予報</strong><small id="chartPeriod">現在から7日間</small></div>
@@ -363,6 +378,7 @@ async function searchPlace(){
  }catch(e){$("status").textContent=e.message;$("status").classList.add("error");$("topStatus").textContent="地域検索エラー："+e.message;$("topStatus").style.color="var(--red)"}
 }
 $("refresh").addEventListener("click",load);$("find").addEventListener("click",searchPlace);$("place").addEventListener("keydown",e=>{if(e.key==="Enter")searchPlace()});
+$("refreshLocation").addEventListener("click",refreshCurrentLocation);
 function updateCenterReadout(){
  if(!state.data||!state.viewRows.length)return;
  const box=$("hourlyScroll"),contentX=box.scrollLeft+box.clientWidth/2;
@@ -388,13 +404,40 @@ function selectChartPoint(event){
 $("hourlyChart").addEventListener("click",selectChartPoint);
 $("hourlyScroll").addEventListener("scroll",updateCenterReadout,{passive:true});
 let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.data)render()},120)});
+async function resolveLocationName(lat,lon){
+ try{
+  const url=`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=ja`;
+  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("reverse geocode failed");
+  const d=await res.json();
+  const parts=[d.city||d.locality||d.localityInfo?.administrative?.[0]?.name,d.principalSubdivision].filter(Boolean);
+  const unique=[...new Set(parts)];
+  return unique.length?unique.join("・"):"現在地（地域名不明）";
+ }catch{return "現在地（地域名取得不可）"}
+}
+async function applyCurrentPosition(pos){
+ state.lat=pos.coords.latitude;state.lon=pos.coords.longitude;
+ $("coords").textContent=`緯度 ${state.lat.toFixed(3)} / 経度 ${state.lon.toFixed(3)} · 地域名を確認中…`;
+ $("place").value="";
+ state.name=await resolveLocationName(state.lat,state.lon);
+ await load();
+}
+function refreshCurrentLocation(){
+ const btn=$("refreshLocation");
+ if(!navigator.geolocation){$("topStatus").textContent="このブラウザでは位置情報を利用できません。";return;}
+ btn.disabled=true;btn.textContent="位置情報を取得中…";
+ navigator.geolocation.getCurrentPosition(async pos=>{
+   try{await applyCurrentPosition(pos)}finally{btn.disabled=false;btn.textContent="◎ 現在地を更新"}
+ },err=>{
+   btn.disabled=false;btn.textContent="◎ 現在地を更新";
+   const msg=err.code===1?"位置情報が許可されていません。ブラウザの位置情報設定を確認してください。":"現在地を取得できませんでした。位置情報と通信状態を確認してください。";
+   $("topStatus").textContent=msg;$("topStatus").style.color="var(--red)";
+ },{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+}
 function useTokyoFallback(message){state.lat=TOKYO.lat;state.lon=TOKYO.lon;state.name=TOKYO.name;$("place").value="東京";$("coords").textContent=message||"位置情報を利用できないため東京を表示";load()}
 function startWithLocation(){
  if(!navigator.geolocation){useTokyoFallback("位置情報に非対応のため東京を表示");return;}
  $("topStatus").textContent="現在地の取得を待っています（許可されない場合は東京を表示します）";
- navigator.geolocation.getCurrentPosition(pos=>{
-   state.lat=pos.coords.latitude;state.lon=pos.coords.longitude;state.name="現在地";$("place").value="";load();
- },()=>useTokyoFallback("位置情報が取得できないため東京を表示"),{enableHighAccuracy:false,timeout:9000,maximumAge:300000});
+ navigator.geolocation.getCurrentPosition(pos=>{applyCurrentPosition(pos)},()=>useTokyoFallback("位置情報が取得できないため東京を表示"),{enableHighAccuracy:false,timeout:9000,maximumAge:300000});
 }
 startWithLocation();
 </script>
